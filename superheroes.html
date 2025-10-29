@@ -46,6 +46,7 @@
             background: linear-gradient(45deg, #f6b93b, #e55039);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            background-clip: text;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
         }
         
@@ -556,9 +557,16 @@
                 
                 // Aplicar filtro de publisher
                 if (currentFilter !== 'all') {
-                    filteredHeroes = filteredHeroes.filter(hero => 
-                        hero.biography.publisher === currentFilter
-                    );
+                    if (currentFilter === 'Other') {
+                        filteredHeroes = filteredHeroes.filter(hero => 
+                            hero.biography.publisher !== 'Marvel Comics' && 
+                            hero.biography.publisher !== 'DC Comics'
+                        );
+                    } else {
+                        filteredHeroes = filteredHeroes.filter(hero => 
+                            hero.biography.publisher === currentFilter
+                        );
+                    }
                 }
                 
                 // Aplicar filtro de busca
