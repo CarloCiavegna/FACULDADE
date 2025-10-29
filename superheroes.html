@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universo Heróico - Explorador de Super Heróis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c2461, #1e3799, #4a69bd);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #f6b93b, #e55039);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .search-container {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        #search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        #search-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        #search-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 20px rgba(245, 171, 53, 0.4);
+            transform: scale(1.02);
+        }
+        
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover {
+            background: rgba(245, 171, 53, 0.8);
+            transform: translateY(-2px);
+        }
+        
+        .filter-btn.active {
+            background: #f5ab35;
+            color: #0c2461;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 50px 0;
+            color: #f5ab35;
+        }
+        
+        .stats {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #f5ab35;
+        }
+        
+        .heroes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .hero-card {
+            background: linear-gradient(145deg, #1e3799, #0c2461);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #f6b93b, #e55039);
+        }
+        
+        .hero-card:hover {
+            transform: translateY(-15px) rotate(2deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .hero-image-container {
+            position: relative;
+            overflow: hidden;
+            height: 320px;
+        }
+        
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        
+        .hero-card:hover .hero-image {
+            transform: scale(1.1);
+        }
+        
+        .hero-info {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .hero-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #f5ab35;
+        }
+        
+        .hero-full-name {
+            font-size: 0.95rem;
+            color: #a4b0be;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+        
+        .hero-publisher {
+            display: inline-block;
+            padding: 6px 15px;
+            background: linear-gradient(45deg, #e55039, #f6b93b);
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #0c2461;
+        }
+        
+        .hero-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f5ab35;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #a4b0be;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            color: #a4b0be;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .heroes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .search-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            #search-input {
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .heroes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-image-container {
+                height: 280px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🦸‍♂️</div>
+            <h1>Universo Heróico</h1>
+            <p class="subtitle">Explore o incrível universo dos super heróis com nosso catálogo completo e interativo</p>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="🔍 Encontre seu herói favorito...">
+        </div>
+        
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-publisher="all">Todos</button>
+            <button class="filter-btn" data-publisher="Marvel Comics">Marvel</button>
+            <button class="filter-btn" data-publisher="DC Comics">DC Comics</button>
+            <button class="filter-btn" data-publisher="Other">Outros</button>
+        </div>
+        
+        <div class="stats" id="stats">Carregando estatísticas...</div>
+        
+        <div class="loading" id="loading">🦸‍♀️ Convocando heróis para batalha...</div>
+        
+        <div class="heroes-grid" id="heroes-grid"></div>
+        
+        <footer>
+            <p>✨ Desenvolvido com paixão por heróis | Dados providos pela SuperHero API</p>
+            <p>🎨 Tema exclusivo "Universo Heróico" - Cores únicas e design diferenciado</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dados de exemplo com heróis diferentes
+        const sampleHeroes = [
+            {
+                id: 1,
+                name: "Homem-Aranha",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/620-spider-man.jpg"
+                },
+                biography: {
+                    fullName: "Peter Parker",
+                    publisher: "Marvel Comics"
+                },
+                powerstats: {
+                    intelligence: 90,
+                    strength: 55,
+                    speed: 67
+                }
+            },
+            {
+                id: 2,
+                name: "Batman",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/70-batman.jpg"
+                },
+                biography: {
+                    fullName: "Bruce Wayne",
+                    publisher: "DC Comics"
+                },
+                powerstats: {
+                    intelligence: 100,
+                    strength: 26,
+                    speed: 27
+                }
+            },
+            {
+                id: 3,
+                name: "Superman",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/644-superman.jpg"
+                },
+                biography: {
+                    fullName: "Clark Kent",
+                    publisher: "DC Comics"
+                },
+                powerstats: {
+                    intelligence: 94,
+                    strength: 100,
+                    speed: 100
+                }
+            },
+            {
+                id: 4,
+                name: "Mulher-Maravilha",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/720-wonder-woman.jpg"
+                },
+                biography: {
+                    fullName: "Diana Prince",
+                    publisher: "DC Comics"
+                },
+                powerstats: {
+                    intelligence: 88,
+                    strength: 100,
+                    speed: 79
+                }
+            },
+            {
+                id: 5,
+                name: "Homem de Ferro",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/346-iron-man.jpg"
+                },
+                biography: {
+                    fullName: "Tony Stark",
+                    publisher: "Marvel Comics"
+                },
+                powerstats: {
+                    intelligence: 100,
+                    strength: 85,
+                    speed: 58
+                }
+            },
+            {
+                id: 6,
+                name: "Capitã Marvel",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/157-captain-marvel.jpg"
+                },
+                biography: {
+                    fullName: "Carol Danvers",
+                    publisher: "Marvel Comics"
+                },
+                powerstats: {
+                    intelligence: 84,
+                    strength: 100,
+                    speed: 79
+                }
+            },
+            {
+                id: 7,
+                name: "Flash",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/263-flash.jpg"
+                },
+                biography: {
+                    fullName: "Barry Allen",
+                    publisher: "DC Comics"
+                },
+                powerstats: {
+                    intelligence: 88,
+                    strength: 48,
+                    speed: 100
+                }
+            },
+            {
+                id: 8,
+                name: "Wolverine",
+                images: {
+                    md: "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/717-wolverine.jpg"
+                },
+                biography: {
+                    fullName: "James Howlett",
+                    publisher: "Marvel Comics"
+                },
+                powerstats: {
+                    intelligence: 63,
+                    strength: 48,
+                    speed: 50
+                }
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const heroesGrid = document.getElementById('heroes-grid');
+            const loadingElement = document.getElementById('loading');
+            const searchInput = document.getElementById('search-input');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const statsElement = document.getElementById('stats');
+            
+            let allHeroes = [];
+            let currentFilter = 'all';
+            
+            // Função para buscar os dados da API
+            async function fetchHeroes() {
+                try {
+                    loadingElement.textContent = "🦸 Conectando ao universo heróico...";
+                    
+                    const response = await fetch('https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/all.json');
+                    
+                    if (!response.ok) {
+                        throw new Error('Portal dimensional indisponível');
+                    }
+                    
+                    const heroes = await response.json();
+                    allHeroes = heroes;
+                    updateStats(heroes);
+                    displayHeroes(heroes.slice(0, 24)); // Mostra apenas 24 para performance
+                    
+                } catch (error) {
+                    console.error('Erro na conexão cósmica:', error);
+                    loadingElement.textContent = "🌌 Usando arquivos da base local...";
+                    
+                    // Usar dados de exemplo se a API falhar
+                    setTimeout(() => {
+                        allHeroes = sampleHeroes;
+                        updateStats(sampleHeroes);
+                        displayHeroes(sampleHeroes);
+                    }, 1500);
+                }
+            }
+            
+            // Função para atualizar estatísticas
+            function updateStats(heroes) {
+                const marvelCount = heroes.filter(h => h.biography.publisher === 'Marvel Comics').length;
+                const dcCount = heroes.filter(h => h.biography.publisher === 'DC Comics').length;
+                const otherCount = heroes.length - marvelCount - dcCount;
+                
+                statsElement.innerHTML = `
+                    <strong>${heroes.length}</strong> heróis catalogados | 
+                    <span style="color:#f5ab35">${marvelCount} Marvel</span> | 
+                    <span style="color:#e55039">${dcCount} DC</span> | 
+                    <span style="color:#a4b0be">${otherCount} Outros</span>
+                `;
+            }
+            
+            // Função para exibir os heróis na tela
+            function displayHeroes(heroes) {
+                loadingElement.style.display = 'none';
+                
+                heroesGrid.innerHTML = '';
+                
+                if (heroes.length === 0) {
+                    heroesGrid.innerHTML = `
+                        <div style="text-align: center; grid-column: 1 / -1; padding: 40px;">
+                            <div style="font-size: 4rem;">🔍</div>
+                            <h3 style="color: #f5ab35; margin: 20px 0;">Nenhum herói encontrado</h3>
+                            <p style="color: #a4b0be;">Tente ajustar sua busca ou filtro</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                heroes.forEach(hero => {
+                    const heroCard = document.createElement('div');
+                    heroCard.className = 'hero-card';
+                    
+                    const heroImage = hero.images?.md || hero.images?.sm || 'https://via.placeholder.com/300x400/0c2461/f5ab35?text=Herói+Misterioso';
+                    
+                    heroCard.innerHTML = `
+                        <div class="hero-image-container">
+                            <img src="${heroImage}" alt="${hero.name}" class="hero-image">
+                        </div>
+                        <div class="hero-info">
+                            <div class="hero-name">${hero.name}</div>
+                            <div class="hero-full-name">"${hero.biography.fullName || 'Identidade secreta'}"</div>
+                            <div class="hero-publisher">${hero.biography.publisher || 'Origem desconhecida'}</div>
+                            <div class="hero-stats">
+                                <div class="stat">
+                                    <div class="stat-value">${hero.powerstats?.intelligence || '?'}</div>
+                                    <div class="stat-label">INTEL</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value">${hero.powerstats?.strength || '?'}</div>
+                                    <div class="stat-label">FORÇA</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value">${hero.powerstats?.speed || '?'}</div>
+                                    <div class="stat-label">VELOC</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    heroesGrid.appendChild(heroCard);
+                });
+            }
+            
+            // Função para filtrar heróis
+            function filterHeroes() {
+                const searchTerm = searchInput.value.toLowerCase();
+                
+                let filteredHeroes = allHeroes;
+                
+                // Aplicar filtro de publisher
+                if (currentFilter !== 'all') {
+                    filteredHeroes = filteredHeroes.filter(hero => 
+                        hero.biography.publisher === currentFilter
+                    );
+                }
+                
+                // Aplicar filtro de busca
+                if (searchTerm !== '') {
+                    filteredHeroes = filteredHeroes.filter(hero => 
+                        hero.name.toLowerCase().includes(searchTerm) || 
+                        (hero.biography.fullName && hero.biography.fullName.toLowerCase().includes(searchTerm))
+                    );
+                }
+                
+                displayHeroes(filteredHeroes.slice(0, 24));
+            }
+            
+            // Event listeners
+            searchInput.addEventListener('input', filterHeroes);
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.publisher;
+                    filterHeroes();
+                });
+            });
+            
+            // Inicializar a aplicação
+            fetchHeroes();
+        });
+    </script>
+</body>
+</html>
